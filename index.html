@@ -264,7 +264,7 @@ document.getElementById("loginForm").addEventListener("submit", async ev=>{
 function enter(){
     document.getElementById("loginForm").hidden=true; document.getElementById("demoBox").hidden=true;
     document.getElementById("whoName").textContent=session.name;
-    document.getElementById("whoGroup").textContent=session.group;
+    document.getElementById("whoGroup").textContent=({"Grupo Avanzado":"G1","Grupo General":"G2"})[session.group]||session.group;
     document.getElementById("logout").textContent=session.demo?"Salir de la prueba":"Cerrar sesión";
     document.getElementById("who").hidden=false;
     render(); document.getElementById("area").hidden=false;
