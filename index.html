@@ -18,7 +18,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font
 .chip{white-space:nowrap;display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.04em;background:var(--gold);color:#18213a}
 button{font:inherit;cursor:pointer}
 .ghost{background:transparent;border:1px solid rgba(255,255,255,.5);color:var(--on-navy);border-radius:6px;padding:5px 12px;font-size:13px}
-.ghost:hover{background:rgba(255,255,255,.1)}
+@media (hover:hover) and (pointer:fine){.ghost:hover{background:rgba(255,255,255,.1)}}
 main .wrap{padding-block:28px 48px}
 /* login */
 .login{max-width:400px;margin:40px auto 0;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:28px}
@@ -152,7 +152,7 @@ ol.temas{list-style:none;margin:0;padding:0}
 </div></main>
 
 <div class="aviso" id="aviso" hidden role="dialog" aria-modal="true" aria-labelledby="avisoT"><div class="caja"><h3 id="avisoT">Test reservado a alumnos</h3><p>Este test está disponible para los alumnos de Opos.Tributos. Si quieres prepararte con nosotros, escríbenos y te informamos.</p><div class="acc"><a class="primary" href="https://wa.me/34639541558?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20la%20preparaci%C3%B3n%20de%20Informadores%20Tributarios" target="_blank" rel="noopener">Pedir información</a><button class="cerrar" id="avisoX" type="button">Cerrar</button></div></div></div>
-<div id="viewer" hidden><div class="bar"><button class="ghost" id="back" type="button">← Volver</button><span id="vTitle"></span></div><iframe id="frame" title="Test"></iframe></div>
+<div id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="vTitle"><div class="bar"><button class="ghost" id="back" type="button">← Volver</button><span id="vTitle"></span></div><iframe id="frame" title="Test"></iframe></div>
 
 <style>.otv-prog{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;font-weight:600;opacity:.95}.otv-prog>span:not(.otv-bar){white-space:nowrap}.otv-bar{flex:none;width:72px;height:6px;border-radius:3px;background:rgba(31,58,110,.15);overflow:hidden}.otv-bar i{display:block;height:100%;background:#2f7a3d;border-radius:3px}.otv-ok{color:#2f7a3d}.otv-new{display:inline-block;margin-left:6px;vertical-align:2px;padding:1px 7px;border-radius:999px;background:#c9971c;color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.06em}.btn.grupo .otv-prog{align-self:flex-start}.btn.grupo .otv-bar{background:rgba(255,255,255,.28)}.btn.grupo .otv-bar i{background:#9be0ab}.btn.grupo .otv-ok{color:#9be0ab}.btn.otv-done{box-shadow:inset 4px 0 0 #2f7a3d}</style>
 <style>.subtests .btn.subg,.subtests .btn.subg-tit{font-weight:600}.subtests .btn.subg .gtit,.subtests .btn.subg-tit .gtit{font-size:.9em;letter-spacing:0}.subtests .btn.subg .gtit{display:flex;align-items:center;gap:10px;letter-spacing:.01em}.btn.subg .chev{display:inline-block;font-size:12px;transition:transform 160ms ease}.btn.subg[aria-expanded="true"] .chev{transform:rotate(180deg)}.subp{margin:-2px 0 6px 10px}</style>
@@ -294,7 +294,7 @@ document.getElementById("demoGo").onclick=()=>{const d=VAULT.demo;session={name:
 if(VAULT.demoOnly){document.getElementById("demoGo").onclick();document.getElementById("logout").hidden=true}
 document.getElementById("avisoX").onclick=()=>{document.getElementById("aviso").hidden=true};
 document.getElementById("aviso").addEventListener("click",e=>{if(e.target.id==="aviso")e.currentTarget.hidden=true});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("aviso").hidden=true});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;const av=document.getElementById("aviso");if(!av.hidden){av.hidden=true;return}if(!document.getElementById("viewer").hidden)document.getElementById("back").click()});
 document.getElementById("logout").onclick=()=>{
   if(VAULT.demo&&!VAULT.demoOnly)document.getElementById("demoBox").hidden=false;
   session=null; document.getElementById("area").replaceChildren(); document.getElementById("area").hidden=true;
