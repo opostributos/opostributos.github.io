@@ -258,10 +258,10 @@ async function openTest(it){
     const fr=document.getElementById("frame");
     fr.srcdoc='<p style="font:16px system-ui,sans-serif;padding:24px;color:#555">Cargando…</p>';
     document.getElementById("viewer").hidden=false; document.getElementById("back").focus();
-    try{const r=await fetch(it.src,{cache:"no-cache"});if(!r.ok)throw 0;const ct=new Uint8Array(await r.arrayBuffer());
+    try{let r;try{r=await fetch(it.src,{cache:"no-cache"})}catch(_){throw "net"}if(!r.ok)throw "net";const ct=new Uint8Array(await r.arrayBuffer());
       const html=new TextDecoder().decode(await gunzip(await aesDec(ub64(it.k),ub64(it.iv),ct)));
       if(!document.getElementById("viewer").hidden) fr.srcdoc=html+ANC;
-    }catch(e){fr.srcdoc='<p style="font:16px system-ui,sans-serif;padding:24px;color:#a33">No se han podido cargar los supuestos. Comprueba tu conexión e inténtalo de nuevo.</p>'}
+    }catch(e){fr.srcdoc=e==="net"?'<p style="font:16px system-ui,sans-serif;padding:24px;color:#a33">No se han podido cargar los supuestos. Comprueba tu conexión e inténtalo de nuevo.</p>':'<div style="font:16px system-ui,sans-serif;padding:24px;color:#12296a;line-height:1.5"><p style="margin:0 0 14px">Estos supuestos se han actualizado mientras tenías la página abierta. Recarga la página para ver la versión nueva.</p><button onclick="parent.location.reload()" style="font:inherit;font-weight:600;min-height:44px;padding:10px 18px;border:0;border-radius:10px;background:#12296a;color:#fff;cursor:pointer">Recargar la página</button></div>'}
     return;
   }
   document.getElementById("frame").srcdoc=(window.PROG?PROG.wrap(it):it.html)+ANC;
