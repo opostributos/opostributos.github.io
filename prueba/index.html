@@ -642,8 +642,9 @@ iu.value=u;setTimeout(()=>{try{ip.focus({preventScroll:true})}catch(_){}},0);})(
 .mt-tile .mt-l{color:#0f1d3a}.mt-tile.c .mt-l{color:#3d2a08}
 .mt-tile .mt-l small{color:#43506b}.mt-tile.c .mt-l small{color:#6b5a3a}
 .mt-tile.on .mt-l small{color:#1d6b43}
-.mt-l{font-size:14.5px;line-height:1.25;font-weight:700;min-width:0;overflow-wrap:break-word;hyphens:auto}
-.mt-l small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:3px}
+.mt-l{font-size:13px;letter-spacing:0;text-transform:uppercase;line-height:1.25;font-weight:700;min-width:0;overflow-wrap:break-word;hyphens:manual}
+@media (max-width:400px){.mt-tile{gap:8px;padding:10px 9px}.mt-n{width:30px;height:30px;font-size:14px}}
+.mt-l small{display:block;text-transform:none;letter-spacing:0;font-size:12px;font-weight:400;color:var(--muted);margin-top:3px}
 .mt-tile.on .mt-l small{color:#1d7a4a}
 .mt-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
 .mt-b{font:inherit;font-size:15px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
@@ -655,7 +656,7 @@ iu.value=u;setTimeout(()=>{try{ip.focus({preventScroll:true})}catch(_){}},0);})(
 .mt-list a[aria-current="true"]{background:#e7eefc;color:#12296a;font-weight:600}
 .mt-list .mt-h{font:600 12px/1 var(--sans,system-ui);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:12px 10px 6px}
 .mt-side{display:none}
-.mt-p{display:block;margin-top:6px;font-weight:400}
+.mt-p{display:block;margin-top:6px;font-weight:400;text-transform:none;letter-spacing:0}
 .mt-bar2{display:block;height:5px;border-radius:3px;background:rgba(18,41,106,.14);overflow:hidden;margin-bottom:3px}
 .mt-tile.c .mt-bar2{background:rgba(107,74,16,.16)}
 .mt-bar2 i{display:block;height:100%;background:#1d6b43;border-radius:3px}
@@ -699,6 +700,33 @@ const IC={
  test:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>',
  tema:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
  sup:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>'};
+
+/* Agrupar: si un tema tiene varios temas, varios grupos de test o varios grupos de supuestos, se reúnen bajo «TEMAS», «TEST» o «SUPUESTOS PRÁCTICOS». */
+let mtgId=0;
+function agrupar(a){
+  const NOM={tema:"TEMAS",test:"TEST",sup:"SUPUESTOS PRÁCTICOS"};
+  const nombre=b=>{const g=b.querySelector(".gtit")||b;return [...g.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("").trim()};
+  const cat=b=>{const t=nombre(b).toUpperCase();return t.startsWith("TEMA")?"tema":t.startsWith("TEST")?"test":t.startsWith("SUPUESTOS")?"sup":null};
+  a.querySelectorAll("li.tema").forEach(li=>{
+    const row=li.querySelector(".tests");if(!row||row.dataset.mtg)return;row.dataset.mtg="1";
+    const G={tema:[],test:[],sup:[]};
+    for(const b of [...row.children].filter(k=>k.matches("button.btn.grupo"))){const p=document.getElementById(b.getAttribute("aria-controls"));const c=cat(b);if(c&&p&&p.parentNode===row)G[c].push({b,p})}
+    for(const c of ["tema","test","sup"]){const L=G[c];if(L.length<2)continue;
+      let sub;
+      if(c==="tema")sub=L.length+" temas";
+      else if(c==="test"){const n=L.map(x=>nombre(x.b).replace(/^TEST\s+BLOQUE\s+/i,"").toLowerCase());sub="Bloque "+n.join(" · ")}
+      else{const n=L.map(x=>nombre(x.b).replace(/^SUPUESTOS\s+PR[ÁA]CTICOS\s*/i,"").toLowerCase()).filter(Boolean);sub=n.length?n.map((t,i)=>i?t:t[0].toUpperCase()+t.slice(1)).join(" y "):L.length+" grupos"}
+      const id="mtg"+(++mtgId),pan=document.createElement("div");pan.className="tests subtests mt-gp";pan.id=id;pan.hidden=true;
+      const gb=document.createElement("button");gb.type="button";gb.className="btn grupo mt-gb";gb.setAttribute("aria-expanded","false");gb.setAttribute("aria-controls",id);
+      gb.innerHTML='<span class="gtit">'+NOM[c]+'<span class="chev" aria-hidden="true">▾</span></span>';const sp=document.createElement("span");sp.className="sub";sp.textContent=sub;gb.append(sp);
+      row.insertBefore(gb,L[0].b);row.insertBefore(pan,L[0].b);
+      for(const x of L){pan.append(x.b,x.p)}
+      gb.addEventListener("click",()=>{const abrir=pan.hidden;
+        [...row.children].forEach(k=>{if(k.matches("button.btn.grupo")){const q=document.getElementById(k.getAttribute("aria-controls"));if(q&&q.parentNode===row){q.hidden=true;k.setAttribute("aria-expanded","false")}}});
+        if(abrir){pan.hidden=false;gb.setAttribute("aria-expanded","true")}});
+    }
+  });
+}
 function iconos(a){
   a.querySelectorAll(".tests .btn .gtit").forEach(el=>{
     if(el.querySelector(".mt-ic"))return;
@@ -714,7 +742,7 @@ function acord(cl,dest){
 }
 function mapa(){
   const a=document.getElementById("area");const lis=[...a.querySelectorAll("li.tema")];if(!lis.length)return;
-  a.classList.add("mt-on");iconos(a);
+  a.classList.add("mt-on");agrupar(a);iconos(a);
   {const pp=a.querySelector(".prog-panel");if(pp)pp.classList.add("mt-hide-tema")}
   const info=lis.map(li=>{const n=+li.querySelector(".tnum").textContent;li.id="tema-"+n;const pill=li.querySelector(".pill");return {n,li,libre:!!pill&&!pill.classList.contains("soon"),pill:pill?pill.textContent:""}});
   /* Lo que se oculta al ver un tema: la foto y los bloques de otros temas */
