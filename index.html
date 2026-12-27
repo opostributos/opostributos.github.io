@@ -757,7 +757,7 @@ function agrupar(a){
     const G={tema:[],test:[],sup:[]};
     for(const b of [...row.children].filter(k=>k.matches("button.btn.grupo"))){const p=document.getElementById(b.getAttribute("aria-controls"));const c=cat(b);if(c&&p&&p.parentNode===row)G[c].push({b,p})}
     /* Con un solo tema interactivo, el botón dice solo «TEMA N»: el nombre ya está en el título de arriba. */
-    if(G.tema.length===1){const g=G.tema[0].b.querySelector(".gtit");const tn=g&&[...g.childNodes].find(n=>n.nodeType===3&&/\S/.test(n.textContent));const h=li.querySelector(".thead h3"),nz=x=>(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim().toUpperCase(),m=tn&&/^(\s*TEMA\s+\d+)\s*\(([^]*)\)\s*$/i.exec(tn.textContent);if(m&&h&&nz(m[2])===nz(h.textContent))tn.textContent=m[1]}
+    if(G.tema.length===1){const g=G.tema[0].b.querySelector(".gtit");const tn=g&&[...g.childNodes].find(n=>n.nodeType===3&&/\S/.test(n.textContent));const h=li.querySelector(".thead h3"),nz=x=>(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim().toUpperCase(),m=tn&&/^(\s*TEMA\s+\d+)\s*\(([^]*)\)\s*$/i.exec(tn.textContent);if(m&&h&&nz(m[2])===nz([...h.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("")))tn.textContent=m[1]}
     for(const c of ["tema","test","sup"]){const L=G[c];if(L.length<2)continue;
       let sub;
       if(c==="tema")sub=L.length+" temas";
