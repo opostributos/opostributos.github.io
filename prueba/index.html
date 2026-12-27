@@ -361,7 +361,7 @@ addEventListener("message",e=>{
     const q=cur.Q[m.i];if(!q)return;
     if(cur.kind==="test"){const o=d.open[cur.key]||(d.open[cur.key]={a:{},sig:cur.Q.sig});o.a[m.i]=m.v;o.date=Date.now();o.total=cur.Q.length}
     const rep=cur.kind==="rep", k=rep?cur.keys[m.i]:qk(q), f=d.fails[k];
-    if(m.v===q[2]){if(f){f.streak=(f.streak||0)+1;if(f.streak>=2)delete d.fails[k]}}
+    if(m.v===q[2]){if(f){f.streak=(f.streak||0)+1;if(f.streak>=1)delete d.fails[k]}}
     else{
       const meta=rep?cur.meta[m.i]:{n:cur.it.n,src:cur.it.label,num:String(q[3]||m.i+1)};
       d.fails[k]={n:meta.n,src:meta.src,num:meta.num,q:[q[0],q[1],q[2]],mine:m.v,times:(f?f.times:(rep?cur.meta[m.i].times:0))+1,streak:0,date:Date.now()};
@@ -423,7 +423,7 @@ function repaso(n,tests){
   let h=tests[0].html;const a=h.indexOf("const Q = ");if(a<0)return;const b=h.indexOf("];",a)+1;
   h=h.slice(0,a+10)+JSON.stringify(Q).replace(/<\//g,"<\\/")+h.slice(b);
   h=h.replace(/const SECS = \[[\s\S]*?\];/,"const SECS = [];");
-  const topic=Q.length+(Q.length===1?" pregunta que has fallado":" preguntas que has fallado")+" en los tests de este tema, en orden aleatorio. Al marcar una opción verás al momento si es correcta. Cuando aciertes una pregunta dos veces seguidas, saldrá de tu lista de fallos.";
+  const topic=Q.length+(Q.length===1?" pregunta que has fallado":" preguntas que has fallado")+" en los tests de este tema, en orden aleatorio. Al marcar una opción verás al momento si es correcta. Cuando aciertes una pregunta, saldrá de tu lista de fallos.";
   const HDR='<script>(function(){var e=document.querySelector(".eb-bloque");if(e)e.textContent="(REPASO DE MIS FALLOS)";var t=document.querySelector("p.topic");if(t)t.textContent='+JSON.stringify(topic)+';document.title="Repaso de mis fallos · Tema '+n+'";var x=document.getElementById("ptxt");if(x)x.textContent="0 de '+Q.length+' respondidas"})();<\/script>';
   cur={kind:"rep",n,Q,keys:arr.map(x=>x[0]),meta:arr.map(([k,f])=>({n:f.n,src:f.src,num:f.num,times:f.times}))};
   show("Tema "+n+" · Repaso de mis fallos",inject(h,HDR+BRIDGE));
@@ -433,7 +433,7 @@ function verFallos(n){
   const arr=fallosDe(n).map(x=>x[1]).sort((x,y)=>(y.times-x.times)||(y.date-x.date));
   const L=["A","B","C","D"];
   const items=arr.map(f=>'<li class="q"><div class="meta">'+escH(f.src)+" · pregunta "+escH(f.num)+" · fallada "+veces(f.times)+" · última vez el "+fdate(f.date)+'</div><div class="stem">'+escH(f.q[0])+'</div>'+f.q[1].map((o,j)=>{const l=L[j],ok=l===f.q[2],bad=l===f.mine&&!ok;return '<div class="o'+(ok?" ok":"")+(bad?" bad":"")+'"><b>'+l+'</b><span>'+escH(o)+(ok?" <em>✓ correcta</em>":"")+(bad?" <em>✗ marcaste esta</em>":"")+'</span></div>'}).join("")+"</li>").join("");
-  const html='<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mis fallos · Tema '+n+'</title><style>:root{--ink:#18213a;--muted:#5a6479;--bg:#f5f6f9;--paper:#fff;--ok:#1d7a4b;--ok-soft:#e3f4ea;--bad:#b42318;--bad-soft:#fdecea}@media (prefers-color-scheme:dark){:root{--ink:#e6e9f0;--muted:#9aa3b5;--bg:#10141d;--paper:#181e2a;--ok:#6fd39c;--ok-soft:#17322a;--bad:#ff9d94;--bad-soft:#3a1f1f}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}.wrap{max-width:760px;margin:0 auto;padding:22px 16px 48px}h1{font:700 22px/1.25 Literata,Georgia,serif;margin:0 0 6px;text-wrap:balance}.intro{color:var(--muted);margin:0 0 18px}ol{list-style:none;margin:0;padding:0}.q{background:var(--paper);border-radius:12px;padding:14px 16px;margin:0 0 12px;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.05)}.meta{font-size:13px;color:var(--muted);margin-bottom:6px}.stem{font-weight:600;margin-bottom:8px;text-wrap:pretty}.o{display:flex;gap:10px;padding:7px 10px;border-radius:8px;margin:3px 0}.o b{flex:none;width:1.1em}.o em{font-style:normal;font-weight:700;font-size:13.5px;white-space:nowrap}.o.ok{background:var(--ok-soft);color:var(--ok);font-weight:600}.o.bad{background:var(--bad-soft);color:var(--bad)}</style></head><body><div class="wrap"><h1>Mis fallos · Tema '+n+'</h1><p class="intro">'+(arr.length===1?"1 pregunta":arr.length+" preguntas")+' que has fallado y aún no has acertado dos veces seguidas. Primero, las que más veces has fallado.</p><ol>'+items+"</ol></div></body></html>";
+  const html='<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mis fallos · Tema '+n+'</title><style>:root{--ink:#18213a;--muted:#5a6479;--bg:#f5f6f9;--paper:#fff;--ok:#1d7a4b;--ok-soft:#e3f4ea;--bad:#b42318;--bad-soft:#fdecea}@media (prefers-color-scheme:dark){:root{--ink:#e6e9f0;--muted:#9aa3b5;--bg:#10141d;--paper:#181e2a;--ok:#6fd39c;--ok-soft:#17322a;--bad:#ff9d94;--bad-soft:#3a1f1f}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}.wrap{max-width:760px;margin:0 auto;padding:22px 16px 48px}h1{font:700 22px/1.25 Literata,Georgia,serif;margin:0 0 6px;text-wrap:balance}.intro{color:var(--muted);margin:0 0 18px}ol{list-style:none;margin:0;padding:0}.q{background:var(--paper);border-radius:12px;padding:14px 16px;margin:0 0 12px;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.05)}.meta{font-size:13px;color:var(--muted);margin-bottom:6px}.stem{font-weight:600;margin-bottom:8px;text-wrap:pretty}.o{display:flex;gap:10px;padding:7px 10px;border-radius:8px;margin:3px 0}.o b{flex:none;width:1.1em}.o em{font-style:normal;font-weight:700;font-size:13.5px;white-space:nowrap}.o.ok{background:var(--ok-soft);color:var(--ok);font-weight:600}.o.bad{background:var(--bad-soft);color:var(--bad)}</style></head><body><div class="wrap"><h1>Mis fallos · Tema '+n+'</h1><p class="intro">'+(arr.length===1?"1 pregunta":arr.length+" preguntas")+' que has fallado y aún no has acertado. Primero, las que más veces has fallado.</p><ol>'+items+"</ol></div></body></html>";
   show("Tema "+n+" · Mis fallos",html);
 }
 
@@ -561,7 +561,7 @@ function repasoTodo(){
   const arr=shuffle(Object.entries(load().fails));const t=disp();if(!arr.length||!t.length)return;
   const Q=arr.map(([k,f],i)=>[f.q[0],f.q[1],f.q[2],String(i+1)]);const h=setQ(t[0].html,Q);if(!h)return;
   const temas=[...new Set(arr.map(([k,f])=>f.n))].sort((a,b)=>a-b);
-  const topic=Q.length+(Q.length===1?" pregunta que has fallado":" preguntas que has fallado")+" en "+(temas.length===1?"el Tema "+temas[0]:"los temas "+temas.slice(0,-1).join(", ")+" y "+temas[temas.length-1])+", mezcladas y en orden aleatorio. Al marcar una opción verás al momento si es correcta. Cuando aciertes una pregunta dos veces seguidas, saldrá de tu lista de fallos.";
+  const topic=Q.length+(Q.length===1?" pregunta que has fallado":" preguntas que has fallado")+" en "+(temas.length===1?"el Tema "+temas[0]:"los temas "+temas.slice(0,-1).join(", ")+" y "+temas[temas.length-1])+", mezcladas y en orden aleatorio. Al marcar una opción verás al momento si es correcta. Cuando aciertes una pregunta, saldrá de tu lista de fallos.";
   cur={kind:"rep",n:0,Q,keys:arr.map(x=>x[0]),meta:arr.map(([k,f])=>({n:f.n,src:f.src,num:f.num,times:f.times}))};
   show("Repaso de todos mis fallos",inject(h,hdrJS("REPASO DE TODOS MIS FALLOS","TODOS LOS TEMAS",topic,Q.length)+BRIDGE));
 }
@@ -603,7 +603,7 @@ function simMsg(m){
   if(m.t!=="done"||!m.total||cur.hecho)return;
   cur.hecho=true;const d=load();
   for(const [i,v] of Object.entries(cur.ans)){const q=cur.Q[i],k=cur.keys[i],f=d.fails[k];if(!q)continue;
-    if(v===q[2]){if(f){f.streak=(f.streak||0)+1;if(f.streak>=2)delete d.fails[k]}}
+    if(v===q[2]){if(f){f.streak=(f.streak||0)+1;if(f.streak>=1)delete d.fails[k]}}
     else{const sr=cur.src[i];d.fails[k]={n:sr.n,src:sr.src,num:sr.num,q:[q[0],q[1],q[2]],mine:v,times:(f?f.times:0)+1,streak:0,date:Date.now()}}}
   d.sims=d.sims||[];d.sims.push({date:Date.now(),ok:m.ok,total:cur.P||m.total});
   d.ss=d.ss||{};const ahora=Date.now();for(const k of cur.keys)d.ss[k]=ahora;save(d);
