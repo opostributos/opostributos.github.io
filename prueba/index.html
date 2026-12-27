@@ -477,6 +477,7 @@ function panel(a){
       for(const [k,v] of Object.entries(o.sn||{})){d.sn=d.sn||{};d.sn[k]=v}
       for(const [k,v] of Object.entries(o.ik||{})){d.ik=d.ik||{};d.ik[k]=v}
       if(o.last&&(!d.last||o.last.date>d.last.date))d.last=o.last;
+      for(const [k,v] of Object.entries(o.ss||{})){d.ss=d.ss||{};d.ss[k]=Math.max(d.ss[k]||0,v)}
       if(o.sims){const ds=new Set((d.sims||[]).map(x=>x.date));d.sims=(d.sims||[]).concat(o.sims.filter(x=>!ds.has(x.date))).sort((a,b)=>a.date-b.date)}
       save(d);refresh();msg.textContent="Progreso cargado y unido al de este dispositivo.";
     }catch(e){msg.textContent="No se ha podido leer el archivo. Comprueba que es una copia guardada desde el área de alumnos."}
@@ -571,8 +572,10 @@ function simulacro(){
   /* Como el primer ejercicio (base 13ª): 60 preguntas y 6 de reserva en 80 minutos; la nota, sobre las 60. */
   /* Reparto por temas: se va cogiendo una pregunta de cada tema por turnos (los temas con pocas preguntas se completan con los demás); las 60 se mezclan y las 6 de reserva siguen el turno, de temas distintos. */
   const porTema=new Map();for(const x of shuffle(pool)){const n=x[1].n;if(!porTema.has(n))porTema.set(n,[]);porTema.get(n).push(x)}
+  /* Primero las que el alumno aún no ha visto en sus simulacros; si en un tema ya las ha visto todas, las que vio hace más tiempo. */
+  const vistas=load().ss||{};for(const L of porTema.values())L.sort((x,y)=>(vistas[qk(x[0])]||0)-(vistas[qk(y[0])]||0));
   const turno=[],ts=shuffle([...porTema.keys()]),lim=Math.min(66,pool.length);
-  while(turno.length<lim){for(const n of ts){const L=porTema.get(n);if(L.length&&turno.length<lim)turno.push(L.pop())}}
+  while(turno.length<lim){for(const n of ts){const L=porTema.get(n);if(L.length&&turno.length<lim)turno.push(L.shift())}}
   const sel=shuffle(turno.slice(0,60)).concat(turno.slice(60)),N=sel.length,P=Math.min(60,N),R=N-P,mins=Math.max(1,Math.round(80*N/66));
   const Q=sel.map(([q],i)=>[q[0],q[1],q[2],i<P?String(i+1):"R"+(i-P+1)]);let h=setQ(t[0].html,Q);if(!h)return;
   if(R)h=h.replace("const SECS = [];","const SECS = [["+P+","+JSON.stringify("PREGUNTAS DE RESERVA · solo cuentan si se anula alguna de las "+P)+"]];");
@@ -602,7 +605,8 @@ function simMsg(m){
   for(const [i,v] of Object.entries(cur.ans)){const q=cur.Q[i],k=cur.keys[i],f=d.fails[k];if(!q)continue;
     if(v===q[2]){if(f){f.streak=(f.streak||0)+1;if(f.streak>=2)delete d.fails[k]}}
     else{const sr=cur.src[i];d.fails[k]={n:sr.n,src:sr.src,num:sr.num,q:[q[0],q[1],q[2]],mine:v,times:(f?f.times:0)+1,streak:0,date:Date.now()}}}
-  d.sims=d.sims||[];d.sims.push({date:Date.now(),ok:m.ok,total:cur.P||m.total});save(d);
+  d.sims=d.sims||[];d.sims.push({date:Date.now(),ok:m.ok,total:cur.P||m.total});
+  d.ss=d.ss||{};const ahora=Date.now();for(const k of cur.keys)d.ss[k]=ahora;save(d);
 }
 /* Pantalla final del test de prueba: nota y lo que hay en el área. */
 function ctaJS(it){
