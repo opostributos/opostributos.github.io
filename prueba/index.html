@@ -703,6 +703,8 @@ const IC={
 
 /* Agrupar: si un tema tiene varios temas, varios grupos de test o varios grupos de supuestos, se reúnen bajo «TEMAS», «TEST» o «SUPUESTOS PRÁCTICOS». */
 let mtgId=0;
+/* Si otro código de la página cierra todos los grupos del tema al pulsar uno interior, el grupo que lo contiene sigue abierto. */
+document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest(".mt-gp");if(!g)return;g.hidden=false;const b=document.querySelector('[aria-controls="'+g.id+'"]');if(b)b.setAttribute("aria-expanded","true")});
 function agrupar(a){
   const NOM={tema:"TEMAS",test:"TEST",sup:"SUPUESTOS PRÁCTICOS"};
   const nombre=b=>{const g=b.querySelector(".gtit")||b;return [...g.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("").trim()};
@@ -721,7 +723,7 @@ function agrupar(a){
       gb.innerHTML='<span class="gtit">'+NOM[c]+'<span class="chev" aria-hidden="true">▾</span></span>';const sp=document.createElement("span");sp.className="sub";sp.textContent=sub;gb.append(sp);
       row.insertBefore(gb,L[0].b);row.insertBefore(pan,L[0].b);
       for(const x of L){pan.append(x.b,x.p)}
-      gb.addEventListener("click",()=>{const abrir=pan.hidden;
+      gb.addEventListener("click",e=>{e.stopPropagation();const abrir=pan.hidden;
         [...row.children].forEach(k=>{if(k.matches("button.btn.grupo")){const q=document.getElementById(k.getAttribute("aria-controls"));if(q&&q.parentNode===row){q.hidden=true;k.setAttribute("aria-expanded","false")}}});
         if(abrir){pan.hidden=false;gb.setAttribute("aria-expanded","true")}});
     }
