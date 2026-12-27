@@ -441,7 +441,7 @@ function stats(){
   const d=load(),tests=session.items.filter(it=>!it.locked&&!it.kind);
   const hechos=tests.map(it=>d.tests[tkey(it)]).filter(Boolean);
   const nf=Object.keys(d.fails).length;
-  if(!hechos.length&&!nf){const st=supStats();return "Aún no has terminado ningún test. Cuando termines uno, aquí verás tu avance."+(st?" · "+st:"")}
+  if(!hechos.length&&!nf&&!(d.sims&&d.sims.length)){const st=supStats();return "Aún no has terminado ningún test. Cuando termines uno, aquí verás tu avance."+(st?" · "+st:"")}
   let s=hechos.length+" de "+tests.length+" tests hechos";
   if(hechos.length)s+=" · media de tus mejores notas: "+fmt(hechos.reduce((a,t)=>a+t.best,0)/hechos.length);
   if(nf)s+=" · "+(nf===1?"1 pregunta fallada por repasar":nf+" preguntas falladas por repasar");
@@ -568,10 +568,12 @@ function repasoTodo(){
 function simulacro(){
   const t=disp();if(!t.length)return;const pool=[],seen=new Set();
   for(const it of t)for(const q of getQ(it)){const k=qk(q);if(seen.has(k))continue;seen.add(k);pool.push([q,it])}
-  shuffle(pool);const sel=pool.slice(0,60),N=sel.length,mins=Math.max(1,Math.round(80*N/60));
-  const Q=sel.map(([q],i)=>[q[0],q[1],q[2],String(i+1)]);const h=setQ(t[0].html,Q);if(!h)return;
+  /* Como el primer ejercicio (base 13ª): 60 preguntas y 6 de reserva en 80 minutos; la nota, sobre las 60. */
+  shuffle(pool);const sel=pool.slice(0,66),N=sel.length,P=Math.min(60,N),R=N-P,mins=Math.max(1,Math.round(80*N/66));
+  const Q=sel.map(([q],i)=>[q[0],q[1],q[2],i<P?String(i+1):"R"+(i-P+1)]);let h=setQ(t[0].html,Q);if(!h)return;
+  if(R)h=h.replace("const SECS = [];","const SECS = [["+P+","+JSON.stringify("PREGUNTAS DE RESERVA · solo cuentan si se anula alguna de las "+P)+"]];");
   const temas=[...new Set(sel.map(([q,it])=>it.n))].sort((a,b)=>a-b);
-  const topic=N+" preguntas al azar de los temas "+temas.join(", ")+", como en el primer ejercicio (60 preguntas en 80 minutos, base 13ª). Tienes "+mins+" minutos y no verás si aciertas hasta el final, como en el examen: puedes cambiar tus respuestas. Al acabar el tiempo se corrige solo. Las preguntas que falles pasan a tu lista de fallos.";
+  const topic=P+" preguntas"+(R?" y "+R+" de reserva":"")+" al azar de los temas "+temas.join(", ")+", como en el primer ejercicio (60 preguntas y 6 de reserva en 80 minutos, base 13ª). La nota se calcula sobre las "+P+(R?" primeras; las de reserva solo contarían si se anulara alguna":"")+". Tienes "+mins+" minutos y no verás si aciertas hasta el final, como en el examen: puedes cambiar tus respuestas. Al acabar el tiempo se corrige solo. Las preguntas que falles pasan a tu lista de fallos.";
   const SIM='<style>.sim-t{position:fixed;top:10px;right:12px;z-index:50;background:#12296a;color:#fff;font:700 16px/1 "Libre Franklin",system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:9px 13px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25)}.sim-t.low{background:#b3312b}.sim-real{margin:14px 0 0;padding:12px 14px;border-radius:10px;background:#e6edf9;color:#12296a;font-size:15px;line-height:1.45}</style><script>(function(){var fin=false,arm0=false,rm=markQ,T='+(mins*60)+',end=Date.now()+T*1000;'
    +'markQ=function(i,s){if(fin)rm(i,s)};'
    +'updateProgress=function(){var n=answered();document.getElementById("ptxt").textContent=n+" de "+Q.length+" respondidas";document.getElementById("pfill").style.transform="scaleX("+(n/Q.length)+")";if(armed){armed=false;document.getElementById("confirm").hidden=true;document.getElementById("btnGrade").textContent="Ver resultado"}};'
@@ -579,10 +581,14 @@ function simulacro(){
    +'var r=document.getElementById("btnReset");if(r)r.addEventListener("click",function(){fin=false;end=Date.now()+T*1000;tk.hidden=false});'
    +'var tk=document.createElement("div");tk.className="sim-t";tk.setAttribute("role","timer");document.body.appendChild(tk);'
    +'function tick(){if(fin){tk.hidden=true;return}var s=Math.max(0,Math.round((end-Date.now())/1000));tk.textContent="⏱ "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0");tk.classList.toggle("low",s<300);if(s<=0){armed=true;g.click()}}setInterval(tick,1000);tick();'
-   +'var res=document.getElementById("results");new MutationObserver(function(){if(res.hidden)return;var p=res.querySelector(".sim-real")||document.createElement("p");p.className="sim-real";var ok=+document.getElementById("nOk").textContent;p.textContent="En el examen real se necesitan 36 aciertos de 60 para obtener un 5 (base 13ª). Tú has acertado "+ok+" de "+Q.length+".";res.querySelector(".actions").before(p)}).observe(res,{attributes:true,attributeFilter:["hidden"]});'
+   +'var P='+P+',R='+R+',res=document.getElementById("results");new MutationObserver(function(){if(res.hidden)return;'
+   +'var ok=0,bad=0,bl=0,okR=0;Q.forEach(function(q,i){var s=form.querySelector("input[name=\\"p"+(i+1)+"\\"]:checked");if(i<P){if(!s)bl++;else if(s.value===q[2])ok++;else bad++}else if(s&&s.value===q[2])okR++});'
+   +'document.getElementById("nota").textContent=fmt(ok/P*10);document.getElementById("nOk").textContent=ok;document.getElementById("nBad").textContent=bad;document.getElementById("nBlank").textContent=bl;'
+   +'document.getElementById("formula").textContent=ok+" aciertos de "+P+"."+(R?" Reserva: "+okR+" de "+R+" acertadas (solo cuentan si se anula alguna pregunta).":"");'
+   +'var p=res.querySelector(".sim-real")||document.createElement("p");p.className="sim-real";p.textContent="En el examen real se necesitan 36 aciertos de 60 para obtener un 5 (base 13ª). Tú has acertado "+ok+" de "+P+".";res.querySelector(".actions").before(p)}).observe(res,{attributes:true,attributeFilter:["hidden"]});'
    +'})();<\/script>';
-  cur={kind:"sim",Q,ans:{},hecho:false,keys:sel.map(([q])=>qk(q)),src:sel.map(([q,it])=>({n:it.n,src:it.label,num:String(q[3]||"")}))};
-  show("Simulacro de examen",inject(h,hdrJS("SIMULACRO DE EXAMEN",N+" PREGUNTAS · "+mins+" MINUTOS",topic,N)+SIM+BRIDGE));
+  cur={kind:"sim",Q,P,ans:{},hecho:false,keys:sel.map(([q])=>qk(q)),src:sel.map(([q,it])=>({n:it.n,src:it.label,num:String(q[3]||"")}))};
+  show("Simulacro de examen",inject(h,hdrJS("SIMULACRO DE EXAMEN",P+(R?" + "+R:"")+" PREGUNTAS · "+mins+" MINUTOS",topic,N)+SIM+BRIDGE));
 }
 function simMsg(m){
   if(m.t==="ans"){cur.ans[m.i]=m.v;return}
@@ -592,7 +598,7 @@ function simMsg(m){
   for(const [i,v] of Object.entries(cur.ans)){const q=cur.Q[i],k=cur.keys[i],f=d.fails[k];if(!q)continue;
     if(v===q[2]){if(f){f.streak=(f.streak||0)+1;if(f.streak>=2)delete d.fails[k]}}
     else{const sr=cur.src[i];d.fails[k]={n:sr.n,src:sr.src,num:sr.num,q:[q[0],q[1],q[2]],mine:v,times:(f?f.times:0)+1,streak:0,date:Date.now()}}}
-  d.sims=d.sims||[];d.sims.push({date:Date.now(),ok:m.ok,total:m.total});save(d);
+  d.sims=d.sims||[];d.sims.push({date:Date.now(),ok:m.ok,total:cur.P||m.total});save(d);
 }
 /* Pantalla final del test de prueba: nota y lo que hay en el área. */
 function ctaJS(it){
