@@ -554,6 +554,21 @@ iu.value=u;setTimeout(()=>{try{ip.focus({preventScroll:true})}catch(_){}},0);})(
 .mt-list a[aria-current="true"]{background:#e7eefc;color:#12296a;font-weight:600}
 .mt-list .mt-h{font:600 12px/1 var(--sans,system-ui);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:12px 10px 6px}
 .mt-side{display:none}
+.mt-acc{margin:12px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.mt-acc>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;font:600 14px/1.3 var(--sans,system-ui);letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
+.mt-acc>summary::-webkit-details-marker{display:none}
+.mt-acc>summary small{font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted);font-size:13px}
+.mt-acc>summary::after{content:"▾";margin-left:auto;color:var(--muted);transition:transform .2s}
+.mt-acc[open]>summary::after{transform:rotate(180deg)}
+.mt-acc>.mt-grid{padding:0 10px 10px}
+.mt-acc.c>summary{border-left:4px solid #c99a3f;border-radius:12px}
+.mt-acc.e>summary{border-left:4px solid #12296a;border-radius:12px}
+.mt-dacc>summary{list-style:none;cursor:pointer;font:600 12px/1 var(--sans,system-ui);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:12px 10px 8px;display:flex}
+.mt-dacc>summary::-webkit-details-marker{display:none}
+.mt-dacc>summary::after{content:"▾";margin-left:auto}
+.mt-dacc[open]>summary::after{transform:rotate(180deg)}
+.mt-ic{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:4px;vertical-align:-4px;color:currentColor;flex:none}
+.mt-ic svg{width:18px;height:18px}
 body.mt-tema .mt-hide-tema{display:none!important}
 body.mt-mapa .mt-hide-mapa{display:none!important}
 @media (min-width:1000px){
@@ -570,9 +585,23 @@ const R=render;
 render=function(){R();try{mapa()}catch(e){console.error(e)}};
 if(document.querySelector('#area li.tema'))setTimeout(()=>{try{mapa()}catch(e){console.error(e)}},0);
 function mk(t,a,...c){const e=document.createElement(t);for(const k in a||{})e.setAttribute(k,a[k]);for(const x of c)e.append(x);return e}
+const IC={
+ test:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>',
+ tema:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+ sup:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>'};
+function iconos(a){
+  a.querySelectorAll(".tests .btn .gtit").forEach(el=>{
+    if(el.querySelector(".mt-ic"))return;
+    const t=el.textContent.trim().toUpperCase();
+    const k=t.startsWith("TEST")?"test":t.startsWith("TEMA")?"tema":t.startsWith("SUPUESTOS")?"sup":null;
+    if(!k)return;
+    const s=document.createElement("span");s.className="mt-ic";s.setAttribute("aria-hidden","true");s.innerHTML=IC[k];
+el.prepend(s);
+  });
+}
 function mapa(){
   const a=document.getElementById("area");const lis=[...a.querySelectorAll("li.tema")];if(!lis.length)return;
-  a.classList.add("mt-on");
+  a.classList.add("mt-on");iconos(a);
   const info=lis.map(li=>{const n=+li.querySelector(".tnum").textContent;li.id="tema-"+n;const pill=li.querySelector(".pill");return {n,li,libre:!!pill&&!pill.classList.contains("soon"),pill:pill?pill.textContent:""}});
   /* Lo que se oculta al ver un tema: la foto y los bloques de otros temas */
   const foto=a.querySelector(".temario-foto");if(foto)foto.classList.add("mt-hide-tema");
@@ -589,13 +618,17 @@ function mapa(){
       const ln=mk("a",{href:"#tema-"+t.n},mk("b",{},String(t.n)),CORTO[t.n]||("Tema "+t.n));ln.onclick=e=>{e.preventDefault();ir(t.n)};
       lista.append(mk("li",{},ln));
     }
-    wrapM.append(mk("div",{class:"mt-sec"},tit),g);
+    const tot=info.filter(x=>x.n>=d&&x.n<=h),lib=tot.filter(x=>x.libre).length;
+    const acc=mk("details",{class:"mt-acc "+(d===1?"c":"e")},mk("summary",{},mk("span",{},tit,mk("small",{style:"display:block;margin-top:3px"},tot.length+" temas · "+lib+" con prueba"))),g);
+    if(matchMedia("(min-width:1000px)").matches)acc.open=true;
+    wrapM.append(acc);
   }
   /* Barra lateral (ordenador) */
   const side=mk("aside",{class:"mt-side","aria-label":"Temas"},mk("div",{class:"mt-b pri",style:"display:block;margin:0 0 8px;text-align:center"},"Mapa del temario"),lista);
   side.firstChild.setAttribute("role","button");side.firstChild.tabIndex=0;side.firstChild.onclick=()=>ir(0);
   /* Barra superior dentro de un tema (móvil): volver y desplegable de temas */
-  const drop=mk("div",{class:"mt-drop mt-menu"});drop.hidden=true;drop.append(lista.cloneNode(true));
+  const drop=mk("div",{class:"mt-drop mt-menu"});drop.hidden=true;{const cl=lista.cloneNode(true),hs=[...cl.querySelectorAll(".mt-h")];
+    hs.forEach((hd,i)=>{const det=mk("details",{class:"mt-dacc"},mk("summary",{},hd.textContent));const ol=mk("ol",{class:"mt-list"});let x=hd.nextElementSibling;while(x&&!x.classList.contains("mt-h")){const nx=x.nextElementSibling;ol.append(x);x=nx}det.append(ol);drop.append(det)})}
   drop.querySelectorAll("a").forEach(x=>x.onclick=e=>{e.preventDefault();ir(+x.getAttribute("href").slice(6))});
   const bVol=mk("button",{class:"mt-b pri",type:"button"},"← Mapa del temario");bVol.onclick=()=>ir(0);
   const bTem=mk("button",{class:"mt-b mt-menu",type:"button","aria-expanded":"false"},"Temas ▾");bTem.onclick=()=>{drop.hidden=!drop.hidden;bTem.setAttribute("aria-expanded",String(!drop.hidden))};
@@ -608,6 +641,7 @@ function mapa(){
     document.body.classList.toggle("mt-tema",!!n);document.body.classList.toggle("mt-mapa",!n);
     a.querySelectorAll(".bloque").forEach(b=>{b.hidden=n?!b.querySelector("#tema-"+n):false});
     for(const t of info)t.li.hidden=n?t.n!==n:false;
+    drop.querySelectorAll(".mt-dacc").forEach(d=>d.open=!!d.querySelector('a[href="#tema-'+n+'"]'));
     document.querySelectorAll('.mt-list a').forEach(x=>x.setAttribute("aria-current",String(x.getAttribute("href")==="#tema-"+n)));
     if(!noHist)history.pushState({mt:n},"",n?"#tema-"+n:location.pathname);
     (n?bar:a).scrollIntoView({block:"start",behavior:"instant"});
