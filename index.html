@@ -626,7 +626,7 @@ function paintActs(){
   const nf=Object.keys(load().fails).length;
   if(nf){const b=el("button",{class:"mini",type:"button"},"Repasar todos mis fallos ("+nf+")");b.onclick=repasoTodo;row.append(b)}
   if(disp().length){const b=el("button",{class:"mini",type:"button"},"Simulacro de examen");b.onclick=simulacro;row.append(b)}
-  if(!enApp()&&!session.demo){
+  if(!enApp()){
     if(instEv){const b=el("button",{class:"mini",type:"button"},"📲 Instalar como app");b.onclick=async()=>{const e=instEv;instEv=null;e.prompt();try{await e.userChoice}catch(_){}paintActs()};row.append(b)}
     else if(esIOS()){const b=el("button",{class:"mini",type:"button"},"📲 Instalar como app");b.onclick=()=>{let n=document.querySelector(".prog-panel .ios-tip");if(n){n.remove();return}n=el("p",{class:"note ios-tip"},"En el iPhone o iPad: abre esta página en Safari, pulsa el botón Compartir (el cuadrado con la flecha hacia arriba) y elige «Añadir a pantalla de inicio».");row.after(n)};row.append(b)}
   }
