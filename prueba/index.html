@@ -643,7 +643,7 @@ iu.value=u;setTimeout(()=>{try{ip.focus({preventScroll:true})}catch(_){}},0);})(
 .mt-tile .mt-l small{color:#43506b}.mt-tile.c .mt-l small{color:#6b5a3a}
 .mt-tile.on .mt-l small{color:#1d6b43}
 .mt-l{font-size:13px;letter-spacing:0;text-transform:uppercase;line-height:1.25;font-weight:700;min-width:0;overflow-wrap:break-word;hyphens:manual}
-@media (max-width:400px){.mt-tile{gap:8px;padding:10px 9px}.mt-n{width:30px;height:30px;font-size:14px}}
+@media (max-width:400px){.mt-tile{gap:7px;padding:10px 8px}.mt-n{width:28px;height:28px;font-size:13.5px}.mt-l{font-size:12px}}
 .mt-l small{display:block;text-transform:none;letter-spacing:0;font-size:12px;font-weight:400;color:var(--muted);margin-top:3px}
 .mt-tile.on .mt-l small{color:#1d7a4a}
 .mt-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
@@ -673,6 +673,15 @@ iu.value=u;setTimeout(()=>{try{ip.focus({preventScroll:true})}catch(_){}},0);})(
 .mt-acc>.mt-grid{padding:0 10px 10px}
 .mt-acc.c>summary{border-left:4px solid #c99a3f;border-radius:12px}
 .mt-acc.e>summary{border-left:4px solid #12296a;border-radius:12px}
+/* mt-acc-navy: cabeceras de los bloques del mapa en azul marino con letra blanca */
+.mt-acc>summary{background:#12296a;color:#fff;border-radius:11px}
+.mt-acc>summary small{color:rgba(255,255,255,.82)}
+.mt-acc>summary::after{color:#fff}
+.mt-acc.c>summary{border-left:5px solid #f6c21c}
+.mt-acc.e>summary{border-left:5px solid #7fa2ea}
+.mt-acc[open]>summary{border-radius:11px 11px 0 0;margin-bottom:10px}
+@media (hover:hover) and (pointer:fine){.mt-acc>summary:hover{background:#0c1d4f}}
+.mt-acc>summary:focus-visible{outline:3px solid #f6c21c;outline-offset:2px}
 .mt-dacc>summary{list-style:none;cursor:pointer;font:600 12px/1 var(--sans,system-ui);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:12px 10px 8px;display:flex}
 .mt-dacc>summary::-webkit-details-marker{display:none}
 .mt-dacc>summary{border-radius:8px}.mt-dacc>summary:hover{background:#eef2fa;color:var(--ink)}
