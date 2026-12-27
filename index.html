@@ -626,6 +626,12 @@ function paintActs(){
   const nf=Object.keys(load().fails).length;
   if(nf){const b=el("button",{class:"mini",type:"button"},"Repasar todos mis fallos ("+nf+")");b.onclick=repasoTodo;row.append(b)}
   if(disp().length){const b=el("button",{class:"mini",type:"button"},"Simulacro de examen");b.onclick=simulacro;row.append(b)}
+  {const sm=load().sims||[];if(sm.length){const b=el("button",{class:"mini warn",type:"button"},"Borrar mis simulacros");
+    b.onclick=()=>{let c=document.querySelector(".prog-panel .sim-conf");if(c){c.remove();return}
+      c=el("div",{class:"confirm sim-conf"});const si=el("button",{class:"mini warn",type:"button"},"Sí, borrar"),no=el("button",{class:"mini",type:"button"},"Cancelar");
+      c.append(el("p",{},"¿Seguro? Se borrarán "+(sm.length===1?"el simulacro hecho":"los "+sm.length+" simulacros hechos")+" y el registro de preguntas que ya te han salido, en este dispositivo. Tus fallos no se tocan: siguen en la lista de fallos de cada tema."),el("div",{class:"tacts"},si,no));
+      no.onclick=()=>{c.remove();b.focus()};si.onclick=()=>{const d=load();delete d.sims;delete d.ss;save(d);c.remove();refresh()};
+      row.after(c);no.focus()};row.append(b)}}
   if(!enApp()){
     if(instEv){const b=el("button",{class:"mini",type:"button"},"📲 Instalar como app");b.onclick=async()=>{const e=instEv;instEv=null;e.prompt();try{await e.userChoice}catch(_){}paintActs()};row.append(b)}
     else if(esIOS()){const b=el("button",{class:"mini",type:"button"},"📲 Instalar como app");b.onclick=()=>{let n=document.querySelector(".prog-panel .ios-tip");if(n){n.remove();return}n=el("p",{class:"note ios-tip"},"En el iPhone o iPad: abre esta página en Safari, pulsa el botón Compartir (el cuadrado con la flecha hacia arriba) y elige «Añadir a pantalla de inicio».");row.after(n)};row.append(b)}
