@@ -419,7 +419,7 @@ function show(title,html){
 }
 function repaso(n,tests){
   const arr=shuffle(fallosDe(n));if(!arr.length)return;
-  const Q=arr.map(([k,f],i)=>[f.q[0],f.q[1],f.q[2],String(i+1)]);
+  const Q=noRun(arr.map(([k,f],i)=>[f.q[0],f.q[1],f.q[2],String(i+1)]));
   let h=tests[0].html;const a=h.indexOf("const Q = ");if(a<0)return;const b=h.indexOf("];",a)+1;
   h=h.slice(0,a+10)+JSON.stringify(Q).replace(/<\//g,"<\\/")+h.slice(b);
   h=h.replace(/const SECS = \[[\s\S]*?\];/,"const SECS = [];");
@@ -559,12 +559,20 @@ function setLast(it){if(!on()||!it||it.locked)return;const d=load();d.last={n:it
 function lastItem(){if(!on())return null;const l=load().last;if(!l)return null;return session.items.find(x=>!x.locked&&x.n===l.n&&x.label===l.label&&(x.kind||"")===l.kind&&(l.uid?x.uid===l.uid:(x.meta||"")===l.meta))||null}
 function repasoTodo(){
   const arr=shuffle(Object.entries(load().fails));const t=disp();if(!arr.length||!t.length)return;
-  const Q=arr.map(([k,f],i)=>[f.q[0],f.q[1],f.q[2],String(i+1)]);const h=setQ(t[0].html,Q);if(!h)return;
+  const Q=noRun(arr.map(([k,f],i)=>[f.q[0],f.q[1],f.q[2],String(i+1)]));const h=setQ(t[0].html,Q);if(!h)return;
   const temas=[...new Set(arr.map(([k,f])=>f.n))].sort((a,b)=>a-b);
   const topic=Q.length+(Q.length===1?" pregunta que has fallado":" preguntas que has fallado")+" en "+(temas.length===1?"el Tema "+temas[0]:"los temas "+temas.slice(0,-1).join(", ")+" y "+temas[temas.length-1])+", mezcladas y en orden aleatorio. Al marcar una opción verás al momento si es correcta. Cuando aciertes una pregunta, saldrá de tu lista de fallos.";
   cur={kind:"rep",n:0,Q,keys:arr.map(x=>x[0]),meta:arr.map(([k,f])=>({n:f.n,src:f.src,num:f.num,times:f.times}))};
   show("Repaso de todos mis fallos",inject(h,hdrJS("REPASO DE TODOS MIS FALLOS","TODOS LOS TEMAS",topic,Q.length)+BRIDGE));
 }
+/* Que la letra correcta no se repita más de dos veces seguidas: si toca la tercera, se cambia el orden de las opciones de esa pregunta (sin mover las que remiten a otras, como «Todas las anteriores»). */
+function noRun(Q){const L="ABCD",ref=/anterior|ambas|las dos|\b[A-D]\)?\s*(y|e|o)\s*[A-D]\b/i;
+  const mv=(j,ban)=>{const q=Q[j],o=q[1].slice(),c=L.indexOf(q[2]);if(c<0||o.length!==4||o.some(t=>ref.test(String(t))))return false;
+    const ps=shuffle([0,1,2,3].filter(x=>x!==c&&!ban.includes(L[x])));if(!ps.length)return false;const p=ps[0];
+    [o[c],o[p]]=[o[p],o[c]];Q[j]=[q[0],o,L[p]].concat(q.slice(3));return true};
+  for(let i=2;i<Q.length;i++){const l=Q[i][2];if(!(l===Q[i-1][2]&&l===Q[i-2][2]))continue;
+    if(!mv(i,[l,i+1<Q.length?Q[i+1][2]:""].filter(Boolean)))mv(i-1,[l,i>=3?Q[i-3][2]:""].filter(Boolean))}
+  return Q}
 /* Simulacro: 60 preguntas al azar de los tests disponibles, 80 minutos (base 13ª), sin corrección hasta el final. */
 function simulacro(){
   const t=disp();if(!t.length)return;const pool=[],seen=new Set();
@@ -577,7 +585,7 @@ function simulacro(){
   const turno=[],ts=shuffle([...porTema.keys()]),lim=Math.min(66,pool.length);
   while(turno.length<lim){for(const n of ts){const L=porTema.get(n);if(L.length&&turno.length<lim)turno.push(L.shift())}}
   const sel=shuffle(turno.slice(0,60)).concat(turno.slice(60)),N=sel.length,P=Math.min(60,N),R=N-P,mins=Math.max(1,Math.round(80*N/66));
-  const Q=sel.map(([q],i)=>[q[0],q[1],q[2],i<P?String(i+1):"R"+(i-P+1)]);let h=setQ(t[0].html,Q);if(!h)return;
+  const Q=noRun(sel.map(([q],i)=>[q[0],q[1],q[2],i<P?String(i+1):"R"+(i-P+1)]));let h=setQ(t[0].html,Q);if(!h)return;
   if(R)h=h.replace("const SECS = [];","const SECS = [["+P+","+JSON.stringify("PREGUNTAS DE RESERVA · solo cuentan si se anula alguna de las "+P)+"]];");
   const temas=[...new Set(sel.map(([q,it])=>it.n))].sort((a,b)=>a-b);
   const topic=P+" preguntas"+(R?" y "+R+" de reserva":"")+", al azar y repartidas por igual entre los temas "+temas.join(", ")+", como en el primer ejercicio (60 preguntas y 6 de reserva en 80 minutos, base 13ª). La nota se calcula sobre las "+P+(R?" primeras; las de reserva solo contarían si se anulara alguna":"")+". Tienes "+mins+" minutos y no verás si aciertas hasta el final, como en el examen: puedes cambiar tus respuestas. Al acabar el tiempo se corrige solo. Las preguntas que falles pasan a tu lista de fallos.";
