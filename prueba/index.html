@@ -565,6 +565,8 @@ iu.value=u;setTimeout(()=>{try{ip.focus({preventScroll:true})}catch(_){}},0);})(
 .mt-acc.e>summary{border-left:4px solid #12296a;border-radius:12px}
 .mt-dacc>summary{list-style:none;cursor:pointer;font:600 12px/1 var(--sans,system-ui);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:12px 10px 8px;display:flex}
 .mt-dacc>summary::-webkit-details-marker{display:none}
+.mt-dacc>summary{border-radius:8px}.mt-dacc>summary:hover{background:#eef2fa;color:var(--ink)}
+.mt-side .mt-dacc{border-bottom:1px solid var(--line)}
 .mt-dacc>summary::after{content:"▾";margin-left:auto}
 .mt-dacc[open]>summary::after{transform:rotate(180deg)}
 .mt-ic{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:4px;vertical-align:-4px;color:currentColor;flex:none}
@@ -599,6 +601,9 @@ function iconos(a){
 el.prepend(s);
   });
 }
+function acord(cl,dest){
+  [...cl.querySelectorAll(".mt-h")].forEach(hd=>{const det=mk("details",{class:"mt-dacc"},mk("summary",{},hd.textContent));const ol=mk("ol",{class:"mt-list"});let x=hd.nextElementSibling;while(x&&!x.classList.contains("mt-h")){const nx=x.nextElementSibling;ol.append(x);x=nx}det.append(ol);dest.append(det)});
+}
 function mapa(){
   const a=document.getElementById("area");const lis=[...a.querySelectorAll("li.tema")];if(!lis.length)return;
   a.classList.add("mt-on");iconos(a);
@@ -624,11 +629,12 @@ function mapa(){
     wrapM.append(acc);
   }
   /* Barra lateral (ordenador) */
-  const side=mk("aside",{class:"mt-side","aria-label":"Temas"},mk("div",{class:"mt-b pri",style:"display:block;margin:0 0 8px;text-align:center"},"Mapa del temario"),lista);
+  const side=mk("aside",{class:"mt-side","aria-label":"Temas"},mk("div",{class:"mt-b pri",style:"display:block;margin:0 0 8px;text-align:center"},"Mapa del temario"));
+  acord(lista.cloneNode(true),side);
+  side.querySelectorAll("a").forEach(x=>x.onclick=e=>{e.preventDefault();ir(+x.getAttribute("href").slice(6))});
   side.firstChild.setAttribute("role","button");side.firstChild.tabIndex=0;side.firstChild.onclick=()=>ir(0);
   /* Barra superior dentro de un tema (móvil): volver y desplegable de temas */
-  const drop=mk("div",{class:"mt-drop mt-menu"});drop.hidden=true;{const cl=lista.cloneNode(true),hs=[...cl.querySelectorAll(".mt-h")];
-    hs.forEach((hd,i)=>{const det=mk("details",{class:"mt-dacc"},mk("summary",{},hd.textContent));const ol=mk("ol",{class:"mt-list"});let x=hd.nextElementSibling;while(x&&!x.classList.contains("mt-h")){const nx=x.nextElementSibling;ol.append(x);x=nx}det.append(ol);drop.append(det)})}
+  const drop=mk("div",{class:"mt-drop mt-menu"});drop.hidden=true;acord(lista.cloneNode(true),drop);
   drop.querySelectorAll("a").forEach(x=>x.onclick=e=>{e.preventDefault();ir(+x.getAttribute("href").slice(6))});
   const bVol=mk("button",{class:"mt-b pri",type:"button"},"← Mapa del temario");bVol.onclick=()=>ir(0);
   const bTem=mk("button",{class:"mt-b mt-menu",type:"button","aria-expanded":"false"},"Temas ▾");bTem.onclick=()=>{drop.hidden=!drop.hidden;bTem.setAttribute("aria-expanded",String(!drop.hidden))};
@@ -641,7 +647,7 @@ function mapa(){
     document.body.classList.toggle("mt-tema",!!n);document.body.classList.toggle("mt-mapa",!n);
     a.querySelectorAll(".bloque").forEach(b=>{b.hidden=n?!b.querySelector("#tema-"+n):false});
     for(const t of info)t.li.hidden=n?t.n!==n:false;
-    drop.querySelectorAll(".mt-dacc").forEach(d=>d.open=!!d.querySelector('a[href="#tema-'+n+'"]'));
+    document.querySelectorAll(".mt-dacc").forEach(d=>d.open=!!d.querySelector('a[href="#tema-'+n+'"]'));
     document.querySelectorAll('.mt-list a').forEach(x=>x.setAttribute("aria-current",String(x.getAttribute("href")==="#tema-"+n)));
     if(!noHist)history.pushState({mt:n},"",n?"#tema-"+n:location.pathname);
     (n?bar:a).scrollIntoView({block:"start",behavior:"instant"});
