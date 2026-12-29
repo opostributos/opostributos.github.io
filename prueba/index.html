@@ -739,7 +739,8 @@ function repasoMedida(n,cnt,modo){
   show("Repaso a mi medida",inject(h,hdrJS("REPASO A MI MEDIDA",n!=null?"TEMA "+n:"TODOS LOS TEMAS",topic,Q.length)+BRIDGE));
 }
 /* Resumen, últimos tests y «Lo que viene». */
-const PROXIMO=[["Tema 15","Supuestos prácticos de los arts. 165, 168 y 169 LGT","Próximamente"],["Tema 15","Tema 15 interactivo: procedimiento de recaudación","Próximamente"]];
+/* «Lo que viene»: quitado por ahora (se retomará más adelante); con elementos aquí, vuelve a salir. */
+const PROXIMO=[];
 function paintExtra(){
   const tl=document.querySelector(".prog-panel .tiles");if(!tl||!on())return;
   const d=load(),tests=session.items.filter(it=>!it.locked&&!it.kind),hechos=tests.map(it=>d.tests[tkey(it)]).filter(Boolean),nf=Object.keys(d.fails).length,sm=d.sims||[];
