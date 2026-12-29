@@ -141,6 +141,7 @@ ol.temas{list-style:none;margin:0;padding:0}
 .prog-panel .lst .t small{display:block;color:var(--muted);font-size:13px}
 .prog-panel .medida{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0 0;padding:12px 14px;border-radius:10px;background:var(--accent-soft)}
 .prog-panel .medida label{display:flex;flex-direction:column;font-size:13.5px;gap:4px}
+.prog-panel .medida .ancho{flex:1 1 100%}.prog-panel .medida .note{flex:1 1 100%;margin:0;font-size:13.5px}.prog-panel .medida button:disabled{opacity:.45}
 .prog-panel .medida select{min-height:40px;font:inherit;border-radius:8px;border:1px solid rgba(0,0,0,.2);padding:4px 8px;background:var(--paper);color:var(--ink)}
 #wm{position:fixed;inset:0;pointer-events:none;z-index:2147483000;background-repeat:repeat;background-size:340px 200px}
 @media print{#wm{display:none}}.prog-panel .acts{display:flex;flex-wrap:wrap;gap:8px}
@@ -695,13 +696,19 @@ function paintActs(){
     const b=el("button",{class:"mini pri",type:"button"},"▶ Continuar: Tema "+li.n+" · "+(li.kind==="sup"?"supuestos":li.label)+(na?" ("+na+" de "+o.total+")":""));b.onclick=()=>openTest(li);row.append(b)}
   const nf=Object.keys(load().fails).length;
   if(nf){const b=el("button",{class:"mini",type:"button"},"Repasar todos mis fallos ("+nf+")");b.onclick=repasoTodo;row.append(b);
-    const m=el("button",{class:"mini",type:"button"},"Repaso a mi medida");m.onclick=()=>{let c=document.querySelector(".prog-panel .medida");if(c){c.remove();m.focus();return}
-      const fl=Object.values(load().fails),ts=[...new Set(fl.map(f=>f.n))].sort((a,b)=>a-b);
-      const sT=el("select",{id:"mdT"}),sN2=el("select",{id:"mdN"});
-      sT.append(el("option",{value:""},"Todos los temas ("+fl.length+")"));ts.forEach(n=>sT.append(el("option",{value:String(n)},"Tema "+n+" ("+fl.filter(f=>f.n===n).length+")")));
-      [10,20,30,0].forEach(n=>sN2.append(el("option",{value:String(n)},n?n+" preguntas":"Todas")));
-      const go=el("button",{class:"mini pri",type:"button"},"Empezar");go.onclick=()=>repasoMedida(sT.value?+sT.value:null,+sN2.value);
-      c=el("div",{class:"medida"},el("label",{for:"mdT"},"¿De qué tema?",sT),el("label",{for:"mdN"},"¿Cuántas?",sN2),go);row.after(c);sT.focus()};row.append(m)}
+}
+
+  if(disp().length){const m=el("button",{class:"mini",type:"button"},"Repaso a mi medida");m.onclick=()=>{let c=document.querySelector(".prog-panel .medida");if(c){c.remove();m.focus();return}
+      const fl=Object.values(load().fails),ts=[...new Set(disp().map(it=>it.n))].sort((a,b)=>a-b),nfT=x=>fl.filter(f=>f.n===x).length,txF=k=>k?(k===1?"1 fallo":k+" fallos"):"sin fallos";
+      const sT=el("select",{id:"mdT"}),sN2=el("select",{id:"mdN"}),sM=el("select",{id:"mdM"});
+      sT.append(el("option",{value:""},"Todos los temas ("+txF(fl.length)+")"));ts.forEach(n=>sT.append(el("option",{value:String(n)},"Tema "+n+" ("+txF(nfT(n))+")")));
+      [10,20,30,60].forEach(n=>sN2.append(el("option",{value:String(n)},n+" preguntas")));
+      sM.append(el("option",{value:"mix"},"Mis fallos y, si faltan, otras del tema"),el("option",{value:"fallos"},"Solo mis fallos"));
+      const nota=el("p",{class:"note"});
+      const upd=()=>{const k=sT.value?nfT(+sT.value):fl.length,N=+sN2.value;nota.textContent=sM.value==="fallos"?(k?"Saldrán "+Math.min(k,N)+(Math.min(k,N)===1?" pregunta":" preguntas")+": "+(k===1?"solo tienes 1 fallo":"tienes "+k+" fallos")+(sT.value?" en este tema.":"."):"No tienes fallos"+(sT.value?" en este tema":"")+": elige «Mis fallos y, si faltan, otras del tema»."):(k>=N?"Saldrán "+N+" de tus fallos.":(k?"Saldrán "+(k===1?"tu fallo":"tus "+k+" fallos")+" y "+(N-k)+((N-k)===1?" pregunta más":" preguntas más")+" de los tests":"Saldrán "+N+" preguntas de los tests")+(sT.value?" del tema.":".")+" Si no hay tantas, las que haya.");go.disabled=sM.value==="fallos"&&!k};
+      const go=el("button",{class:"mini pri",type:"button"},"Empezar");go.onclick=()=>repasoMedida(sT.value?+sT.value:null,+sN2.value,sM.value);
+      [sT,sN2,sM].forEach(x=>x.onchange=upd);
+      c=el("div",{class:"medida"},el("label",{for:"mdT"},"¿De qué tema?",sT),el("label",{for:"mdN"},"¿Cuántas?",sN2),el("label",{for:"mdM",class:"ancho"},"¿Qué preguntas?",sM),nota,go);row.after(c);upd();sT.focus()};row.append(m)}
   if(disp().length){const b=el("button",{class:"mini",type:"button"},"Simulacro de examen");b.onclick=simulacro;row.append(b)}
   {const sm=load().sims||[];if(sm.length){const b=el("button",{class:"mini warn",type:"button"},"Borrar mis simulacros");
     b.onclick=()=>{let c=document.querySelector(".prog-panel .sim-conf");if(c){c.remove();return}
@@ -717,12 +724,18 @@ function paintActs(){
 }
 
 /* Repaso a mi medida: el alumno elige tema y número de fallos. */
-function repasoMedida(n,cnt){
-  let arr=shuffle(Object.entries(load().fails));if(n!=null)arr=arr.filter(([k,f])=>f.n===n);if(cnt)arr=arr.slice(0,cnt);
-  const t=disp();if(!arr.length||!t.length)return;
-  const Q=noRun(arr.map(([k,f],i)=>[f.q[0],f.q[1],f.q[2],String(i+1)].concat(f.a||[])));const h=setQ(mxBase(t),Q);if(!h)return;
-  const topic=Q.length+(Q.length===1?" pregunta que has fallado":" preguntas que has fallado")+(n!=null?" en el Tema "+n:" de todos los temas")+", en orden aleatorio. Cuando aciertes una pregunta, saldrá de tu lista de fallos.";
-  cur={kind:"rep",n:0,Q,keys:arr.map(x=>x[0]),meta:arr.map(([k,f])=>({n:f.n,src:f.src,num:f.num,times:f.times}))};
+function repasoMedida(n,cnt,modo){
+  const t=disp();if(!t.length)return;const fails=load().fails;
+  let arr=shuffle(Object.entries(fails)).filter(([k,f])=>n==null||f.n===n).map(([k,f])=>({k,q:[f.q[0],f.q[1],f.q[2]].concat(f.a||[]),m:{n:f.n,src:f.src,num:f.num,times:f.times}}));
+  const nf=arr.length;
+  if(modo!=="fallos"&&arr.length<cnt){const ya=new Set(arr.map(x=>x.k)),pool=[];
+    for(const it of t){if(n!=null&&it.n!==n)continue;for(const q of getQ(it)){const k=qk(q);if(ya.has(k))continue;ya.add(k);pool.push({k,q:[q[0],q[1],q[2]].concat(q.slice(4,7)),m:{n:it.n,src:it.label,num:String(q[3]||""),times:0}})}}
+    arr=arr.concat(shuffle(pool))}
+  arr=shuffle(arr.slice(0,cnt));if(!arr.length)return;
+  const Q=noRun(arr.map((x,i)=>[x.q[0],x.q[1],x.q[2],String(i+1)].concat(x.q.slice(3))));const h=setQ(mxBase(t),Q);if(!h)return;
+  const donde=n!=null?" del Tema "+n:" de todos los temas",usadas=Math.min(nf,Q.length),otras=Q.length-usadas;
+  const topic=Q.length+(Q.length===1?" pregunta":" preguntas")+donde+": "+(usadas?usadas+(usadas===1?" que has fallado":" que has fallado"):"ninguna de tus fallos")+(otras?" y "+otras+(otras===1?" de los tests del tema":" de los tests")+" para completar":"")+", en orden aleatorio. Si aciertas una pregunta que habías fallado, saldrá de tu lista de fallos; las que falles pasarán a ella.";
+  cur={kind:"rep",n:n||0,Q,keys:arr.map(x=>x.k),meta:arr.map(x=>x.m)};
   show("Repaso a mi medida",inject(h,hdrJS("REPASO A MI MEDIDA",n!=null?"TEMA "+n:"TODOS LOS TEMAS",topic,Q.length)+BRIDGE));
 }
 /* Resumen, últimos tests y «Lo que viene». */
