@@ -918,25 +918,25 @@ function mk(){if(ov)return;ov=document.createElement("div");ov.id="mx-tov";ov.hi
  ov.querySelector("#mx-tov-x").onclick=cerrar;document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!ov.hidden){e.stopPropagation();cerrar()}},true)}
 function cerrar(){ov.hidden=true;fr.removeAttribute("srcdoc");if(last&&last.focus)last.focus()}
 function artsOf(html){var s={},re=/class="ref">\s*Art\. (\d+(?: bis| ter)?)\b/g,m;while((m=re.exec(html)))s[m[1]]=1;re=/id="art(\d+)"/g;while((m=re.exec(html)))s[m[1]]=1;return Object.keys(s)}
-function GO(q,a){return '<script>(function(){var q='+JSON.stringify(q)+',a='+JSON.stringify(a)+';function nm(t){return t.replace(/\\s*\\(.*$/,"").replace(/\\s+/g," ").trim().toLowerCase()}'+
- 'function go(){var r=[].slice.call(document.querySelectorAll(".ref")),best=null,bs=-1,ql=q.toLowerCase();'+
- 'r.forEach(function(x){var t=nm(x.textContent),s=-1;if(t===ql)s=1000;else if(t.indexOf(ql)===0&&!/\\d/.test(t.charAt(ql.length)))s=500;else if(ql.indexOf(t)===0&&!/\\d/.test(ql.charAt(t.length)))s=t.length;if(s>bs){bs=s;best=x}});'+
- 'if(bs<500){var q2=ql.replace(/\\.(\\d+)\\.?º$/,", regla $1.ª");r.forEach(function(x){if(bs<500&&nm(x.textContent)===q2){best=x;bs=999}})}'+
- 'var qs=ql;while(bs<500&&/[.,]/.test(qs.slice(5))){qs=/,/.test(qs)?qs.replace(/,[^,]*$/,""):qs.replace(/\\.[^.]*$/,"");r.forEach(function(x){var t=nm(x.textContent);if(bs<500&&t.indexOf(qs)===0&&!/\\d/.test(t.charAt(qs.length))&&t.charAt(qs.length)!=="."){best=x;bs=500}})}'+
- 'if(bs<0){var h=document.getElementById("art"+a);if(h){best=h}else{r.forEach(function(x){if(!best&&nm(x.textContent).indexOf("art. "+a+".")===0)best=x})}}'+
+var PICKSRC="function PICK(texts,inej,q){var W={primero:1,segundo:2,tercero:3,cuarto:4,quinto:5,sexto:6,\"séptimo\":7,\"único\":\"u\",unico:\"u\",final:\"f\"};\nfunction nm(t){return t.replace(/\\s*\\(.*$/,\"\").replace(/[º°]/g,\"\").replace(/\\.\\s*—.*$/,\"\").replace(/\\s+/g,\" \").trim().toLowerCase()}\nfunction tk(t){t=nm(t).replace(/^arts?\\.\\s*/,\"\");var o=[],m,re=/(párrafos?|reglas?) (\\d+|[a-zúé]+)\\.?(?:ª)?(?: (?:a|y) (\\d+))?|letras? ([a-z])\\)|(\\d+(?: bis| ter)?)|(?:^|[.\\s])([a-z])\\)/g;\n while((m=re.exec(t))){if(m[1]){var v=W[m[2]]||m[2],isr=/^r/.test(m[1]);if(isr){o.push(String(v));continue}o.push(\"p\"+v);if(m[3]&&/^\\d+$/.test(v))for(var k=+v+1;k<=+m[3];k++)o.push(\"p\"+k)}else if(m[4])o.push(m[4]);else if(m[5])o.push(m[5]);else if(m[6])o.push(m[6])}return o}\nvar ql=nm(q),qt=tk(q),hasp=qt.some(function(x){return x[0]===\"p\"}),best=-1,bs=-1;\ntexts.forEach(function(x,i){var t=nm(x),s=-1;if(!/^arts?\\./.test(t))return;if(t===ql)s=1000;else{var rt=tk(x);if(!rt.length||rt[0]!==qt[0])return;var rf=hasp?rt:rt.filter(function(y){return y[0]!==\"p\"});\n if(rf.join(\"|\")===qt.join(\"|\"))s=900;else if((function(){var j=0;for(var k=0;k<rf.length&&j<qt.length;k++)if(rf[k]===qt[j])j++;return j===qt.length})())s=800;else{var c=0;while(c<rf.length&&c<qt.length&&rf[c]===qt[c])c++;s=c*10+(c===rf.length?5:0)}}\n if(inej[i])s+=1;if(s>bs){bs=s;best=i}});return best}";
+function GO(q,a,sg){return '<script>(function(){var q='+JSON.stringify(q)+',a='+JSON.stringify(a)+',sg='+JSON.stringify(sg||"")+';'+PICKSRC+
+ 'function go(){var r=[].slice.call(document.querySelectorAll(".ref")),i=PICK(r.map(function(x){return x.textContent}),r.map(function(x){return !!(x.closest&&x.closest(".ej"))}),q),best=i>=0?r[i]:null;'+
+ 'if(!best){var ids=["art"+a,"trlrhl"+a];if(sg)ids.unshift("of"+sg.replace(/\\D/g,"")+"-"+a);for(var k=0;k<ids.length&&!best;k++)best=document.getElementById(ids[k])}'+
  'if(!best)return;var d=best.closest("details");while(d){d.open=true;d=d.parentElement&&d.parentElement.closest("details")}'+
  'var t=best.closest("details")||best;setTimeout(function(){t.scrollIntoView({block:"start"});t.style.transition="box-shadow .3s";t.style.boxShadow="0 0 0 3px #e0a92e";setTimeout(function(){t.style.boxShadow=""},2600)},120)}'+
  'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();<\/script>'}
+function sigOf(t){var m=/OF ?(\d{3})/i.exec(t||"");return m?"OF "+m[1]:""}
 addEventListener("message",function(e){
  var f=window.__mxFrame&&window.__mxFrame();if(!f||e.source!==f.contentWindow)return;
  var m=e.data;if(!m||m.__opt!==1)return;
  if(m.t==="hello"){var n=window.__mxN?window.__mxN():0;if(!n)return;var L=window.__mxTemas(n);if(!L.length)return;
-  var arts={},todo=false;L.forEach(function(x){if(x.arts)x.arts.forEach(function(a){arts[a]=1});else todo=true});
-  e.source.postMessage({__opt:1,t:"tema",arts:todo?"*":Object.keys(arts)},"*");return}
+  var arts={},todo=false,pa={},patodo=false,sigs={};L.forEach(function(x){var sgx=sigOf(x.t);if(x.arts)x.arts.forEach(function(a){arts[a]=1;if(!sgx)pa[a]=1});else{todo=true;if(!sgx)patodo=true}if(sgx)sigs[sgx]=1});
+  e.source.postMessage({__opt:1,t:"tema",arts:todo?"*":Object.keys(arts),pa:patodo?"*":Object.keys(pa),sigs:Object.keys(sigs)},"*");return}
  if(m.t==="vertema"){var n2=window.__mxN?window.__mxN():0;if(!n2)return;var L2=window.__mxTemas(n2);if(!L2.length)return;
-  var c=L2.filter(function(x){return x.arts&&x.arts.indexOf(m.art)>=0});if(!c.length)c=L2;
+  var c;if(typeof m.sig==="string"){var os=/^OF /.test(m.sig);c=L2.filter(function(x){return os?sigOf(x.t)===m.sig:!sigOf(x.t)});if(!c.length)return;if(c.length>1){var c2=c.filter(function(x){return x.arts&&x.arts.indexOf(m.art)>=0});if(c2.length)c=c2}}
+  else{c=L2.filter(function(x){return x.arts&&x.arts.indexOf(m.art)>=0});if(!c.length)c=L2}
   mk();last=document.activeElement;tt.textContent=c[0].t;fr.srcdoc='<p style="font:16px system-ui,sans-serif;padding:24px;color:#555">Cargando el tema…</p>';ov.hidden=false;ov.querySelector("#mx-tov-x").focus();
-  c[0].get().then(function(h){if(ov.hidden)return;fr.srcdoc=h+(typeof ANC!=="undefined"?ANC:"")+GO(m.ref,m.art)}).catch(function(){fr.srcdoc='<p style="font:16px system-ui,sans-serif;padding:24px;color:#a33">No se ha podido cargar el tema. Comprueba tu conexión e inténtalo de nuevo.</p>'});
+  c[0].get().then(function(h){if(ov.hidden)return;fr.srcdoc=h+(typeof ANC!=="undefined"?ANC:"")+GO(m.ref,m.art,m.sig)}).catch(function(){fr.srcdoc='<p style="font:16px system-ui,sans-serif;padding:24px;color:#a33">No se ha podido cargar el tema. Comprueba tu conexión e inténtalo de nuevo.</p>'});
  }
 });
 window.__mxArtsOf=artsOf;
