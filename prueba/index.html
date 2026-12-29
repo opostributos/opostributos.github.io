@@ -909,11 +909,11 @@ window.mtPaint=function(){
 /* App instalable */
 if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
 })();</script>
-<style id="mx-tov-css">#mx-tov{position:fixed;inset:0;z-index:2000;background:#f7f5f0;display:flex;flex-direction:column}#mx-tov[hidden]{display:none}#mx-tov .b{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#12296a;color:#fff;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top,0px));font:600 15px system-ui,-apple-system,"Segoe UI",sans-serif}#mx-tov .b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.03em}#mx-tov .b button{font:inherit;font-weight:700;background:#fff;color:#12296a;border:0;border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer;white-space:nowrap;flex:none}#mx-tov iframe{flex:1;width:100%;border:0;background:#f7f5f0}</style>
+<style id="mx-tov-css">#mx-tov{position:fixed;inset:0;z-index:2000;background:#f7f5f0;display:flex;flex-direction:column}#mx-tov[hidden]{display:none}#mx-tov .b{display:flex;justify-content:flex-start;align-items:center;gap:12px;background:#12296a;color:#fff;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top,0px));font:600 15px system-ui,-apple-system,"Segoe UI",sans-serif}#mx-tov .b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.03em}#mx-tov .b button{font:inherit;font-weight:700;background:#fff;color:#12296a;border:0;border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer;white-space:nowrap;flex:none}#mx-tov iframe{flex:1;width:100%;border:0;background:#f7f5f0}</style>
 <script id="mx-tov-js">(function(){
 var ov=null,fr=null,tt=null,last=null;
 function mk(){if(ov)return;ov=document.createElement("div");ov.id="mx-tov";ov.hidden=true;ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
- ov.innerHTML='<div class="b"><span id="mx-tov-t"></span><button type="button" id="mx-tov-x">← Volver al test</button></div><iframe title="Tema interactivo"></iframe>';
+ ov.innerHTML='<div class="b"><button type="button" id="mx-tov-x">← Volver al test</button><span id="mx-tov-t"></span></div><iframe title="Tema interactivo"></iframe>';
  document.body.appendChild(ov);fr=ov.querySelector("iframe");tt=ov.querySelector("#mx-tov-t");
  ov.querySelector("#mx-tov-x").onclick=cerrar;document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!ov.hidden){e.stopPropagation();cerrar()}},true)}
 function cerrar(){ov.hidden=true;fr.removeAttribute("srcdoc");if(last&&last.focus)last.focus()}
