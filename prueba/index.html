@@ -939,7 +939,7 @@ function mapa(){
   }
   /* Barra lateral (ordenador) */
   const side=mk("aside",{class:"mt-side","aria-label":"Temas"},mk("div",{class:"mt-b pri",style:"display:block;margin:0 0 8px;text-align:center"},"Mapa del temario"));
-  acord(lista.cloneNode(true),side);side.querySelectorAll(".mt-dacc").forEach(d=>d.open=true);
+  acord(lista.cloneNode(true),side);side.querySelectorAll(".mt-dacc").forEach(d=>d.open=/espec/i.test(d.querySelector("summary").textContent));
   side.querySelectorAll("a").forEach(x=>x.onclick=e=>{e.preventDefault();ir(+x.getAttribute("href").slice(6))});
   side.firstChild.setAttribute("role","button");side.firstChild.tabIndex=0;side.firstChild.onclick=()=>ir(0);
   /* Barra superior dentro de un tema (móvil): volver y desplegable de temas */
