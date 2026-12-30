@@ -1023,3 +1023,15 @@ addEventListener("message",function(e){
 });
 window.__mxArtsOf=artsOf;
 })();</script>
+
+<!-- mx-intro: vídeo de entrada (una vez por visita) -->
+<style id="mx-intro-css">#ot-intro{position:fixed;inset:0;z-index:2147483647;background:#f4f6fa;display:flex;align-items:center;justify-content:center;transition:opacity .5s ease,background-color .5s ease}#ot-intro.w,#ot-intro.w video{background:#fff}#ot-intro.out{opacity:0;pointer-events:none}#ot-intro video{width:100%;height:100%;object-fit:contain;background:#f4f6fa;transition:background-color .5s ease}#ot-intro button{position:absolute;right:18px;bottom:22px;font:600 15px/1 "Libre Franklin","Segoe UI",system-ui,sans-serif;color:#092b6a;background:rgba(255,255,255,.92);border:1px solid #c9d2e3;border-radius:999px;padding:10px 18px;cursor:pointer}#ot-intro button:hover{background:#eef2f9}</style>
+<div id="ot-intro" aria-hidden="true"><video id="ot-intro-v" muted playsinline preload="auto"></video><button type="button" id="ot-intro-x">Saltar ›</button></div>
+<script id="mx-intro">(function(){var el=document.getElementById("ot-intro");if(!el)return;var seen=false;try{seen=sessionStorage.getItem("otIntro")==="1";sessionStorage.setItem("otIntro","1")}catch(e){}
+var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function fin(){if(el.classList.contains("out"))return;el.classList.add("out");setTimeout(function(){el.remove()},600)}
+if(seen||rm){el.remove();return}
+var v=document.getElementById("ot-intro-v");var port=window.matchMedia&&matchMedia("(orientation: portrait)").matches;
+v.src=port?"intro_v.mp4":"intro_h.mp4";
+document.getElementById("ot-intro-x").onclick=fin;v.onended=function(){setTimeout(fin,500)};v.ontimeupdate=function(){if(v.currentTime>3.6)el.classList.add("w")};v.onerror=fin;
+var p=v.play();if(p&&p.catch)p.catch(fin);setTimeout(fin,9000)})();</script>
