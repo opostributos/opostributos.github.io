@@ -958,7 +958,7 @@ function mapa(){
   const first=a.querySelector(".bloque");
   a.insertBefore(wrapM,first);a.insertBefore(bar,first);a.insertBefore(drop,first);drop.classList.add("mt-hide-mapa");
   a.prepend(side);
-  function ir(n,noHist){
+  function ir(n,noHist,noScroll){
     drop.hidden=true;bTem.setAttribute("aria-expanded","false");
     document.body.classList.toggle("mt-tema",!!n);document.body.classList.toggle("mt-mapa",!n);
     a.querySelectorAll(".bloque").forEach(b=>{b.hidden=n?!b.querySelector("#tema-"+n):false});
@@ -966,10 +966,10 @@ function mapa(){
     drop.querySelectorAll(".mt-dacc").forEach(d=>d.open=!!d.querySelector('a[href="#tema-'+n+'"]'));
     document.querySelectorAll('.mt-list a').forEach(x=>x.setAttribute("aria-current",String(x.getAttribute("href")==="#tema-"+n)));
     if(!noHist)history.pushState({mt:n},"",n?"#tema-"+n:location.pathname);
-    (n?bar:a).scrollIntoView({block:"start",behavior:"instant"});
+    if(!noScroll)(n?bar:a).scrollIntoView({block:"start",behavior:"instant"});
   }
   window.addEventListener("popstate",e=>{const n=(e.state&&e.state.mt)||+(location.hash.match(/tema-(\d+)/)||[])[1]||0;ir(n,true)});
-  const h=+(location.hash.match(/tema-(\d+)/)||[])[1]||0;ir(h,true);
+  const h=+(location.hash.match(/tema-(\d+)/)||[])[1]||0;ir(h,true,!h);
   window.mtPaint();window.mtAjustar();
 }
 /* Ninguna palabra partida: si un nombre no cabe en su recuadro, se reduce la letra de ese recuadro. */
