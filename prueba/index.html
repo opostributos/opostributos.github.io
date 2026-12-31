@@ -710,7 +710,7 @@ function paintActs(){
       const fl=Object.values(load().fails),ts=[...new Set(disp().map(it=>it.n))].sort((a,b)=>a-b),nfT=x=>fl.filter(f=>f.n===x).length,txF=k=>k?(k===1?"1 fallo":k+" fallos"):"sin fallos";
       const sT=el("div",{class:"mdT",role:"group","aria-label":"Temas"}),sN2=el("select",{id:"mdN"}),sM=el("select",{id:"mdM"});
       const chk=(v,tx)=>{const i=el("input",{type:"checkbox",value:v});const l=el("label",{class:"mdC"},i,el("span",{},tx));sT.append(l);return i};
-      const cTo=chk("","Todos los temas ("+txF(fl.length)+")");cTo.checked=true;const cTs=ts.map(n=>chk(String(n),"Tema "+n+" ("+txF(nfT(n))+")"));
+      const cTo=chk("","Todos los temas"+(fl.length?" ("+txF(fl.length)+")":""));cTo.checked=true;const cTs=ts.map(n=>chk(String(n),"Tema "+n+(nfT(n)?" ("+txF(nfT(n))+")":"")));
       const sel=()=>{const v=cTs.filter(x=>x.checked).map(x=>+x.value);return v.length?new Set(v):null};
       cTo.onchange=()=>{if(cTo.checked)cTs.forEach(x=>x.checked=false);else if(!sel())cTo.checked=true;upd()};
       cTs.forEach(x=>x.onchange=()=>{cTo.checked=!sel();upd()});
